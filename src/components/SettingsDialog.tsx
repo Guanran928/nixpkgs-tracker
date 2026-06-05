@@ -74,10 +74,11 @@ export function SettingsDialog() {
               <SelectContent>
                 <SelectGroup>
                   <SelectItem value="github">
-                    <SiGithub color="#181717" /> GitHub API
+                    <SiGithub color="default" className="dark:invert" /> GitHub
+                    API
                   </SelectItem>
                   <SelectItem value="proxy">
-                    <SiCloudflare color="#F38020" /> GitHub API Proxy
+                    <SiCloudflare color="default" /> GitHub API Proxy
                     (Experimental, No Token)
                   </SelectItem>
                 </SelectGroup>
