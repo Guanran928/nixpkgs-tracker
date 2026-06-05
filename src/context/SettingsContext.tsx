@@ -2,10 +2,12 @@ import { createContext, useContext, useState } from "react";
 
 interface Settings {
   token: string | null;
+  backend: "github" | "proxy";
 }
 
 const defaults: Settings = {
   token: null,
+  backend: "github",
 };
 
 function load(): Settings {

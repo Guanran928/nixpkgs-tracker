@@ -1,7 +1,7 @@
 import type { PullRequestMetadata } from "@/components/PullRequestStatus";
 
 import PullRequestStatusCompact from "@/components/PullRequestStatusCompact";
-import { useGitHubFetch } from "@/hooks/use-github-fetch";
+import { useFetch } from "@/hooks/use-fetch";
 
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
@@ -25,7 +25,7 @@ export default function PullRequestSidebar({
     React.SetStateAction<PullRequestMetadata[]>
   >;
 }) {
-  const { fetchPullRequestData, fetchBranchData } = useGitHubFetch();
+  const { fetchPullRequestData, fetchBranchData } = useFetch();
 
   const isLarge = useMediaQuery("(min-width: 768px)"); // tailwind's `md:`
 

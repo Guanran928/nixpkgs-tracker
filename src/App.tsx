@@ -8,7 +8,7 @@ import PullRequestSidebar from "@/components/PullRequestSidebar";
 import PullRequestStatus from "@/components/PullRequestStatus";
 import RateLimitBar from "@/components/RateLimitBar";
 import { SettingsDialog } from "@/components/SettingsDialog";
-import { useGitHubFetch } from "@/hooks/use-github-fetch";
+import { useFetch } from "@/hooks/use-fetch";
 
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
@@ -40,7 +40,7 @@ const DEFAULT_TITLE = document.title;
 
 function App() {
   const { rateLimit, setRateLimit, fetchPullRequestData, fetchBranchData } =
-    useGitHubFetch();
+    useFetch();
 
   const [trackingPullRequests, setTrackingPullRequests] = useState<
     PullRequestMetadata[]
@@ -150,7 +150,9 @@ function App() {
           animate={{ y: "0px", opacity: 1 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
         >
-          <RateLimitBar rateLimit={rateLimit} setRateLimit={setRateLimit} />
+          {rateLimit && setRateLimit && (
+            <RateLimitBar rateLimit={rateLimit} setRateLimit={setRateLimit} />
+          )}
           <main className="flex flex-col items-start gap-2 md:flex-row md:gap-2">
             {/* shadcn/ui's <Card> uses gap-6 by default, but I don't think framer-motion can handle gap changes when a element is removed */}
             <Card className="w-96 max-w-sm gap-0">
