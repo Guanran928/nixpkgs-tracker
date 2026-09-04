@@ -77,21 +77,6 @@ function App() {
 
   const [pullRequestNumberInput, setPullRequestNumberInput] = useState("");
 
-  useEffect(() => {
-    const pullRequestString = new URLSearchParams(window.location.search).get(
-      "pr",
-    );
-    if (!pullRequestString) return;
-    const pullRequestNumber = parseInt(pullRequestString, 10);
-
-    controllerRef.current?.abort();
-    controllerRef.current = new AbortController();
-    setPullRequestNumberInput(pullRequestString);
-    submitPullRequest(pullRequestNumber, controllerRef.current.signal);
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   // submit handler
   const controllerRef = useRef<AbortController | null>(null);
   const submitPullRequest = async (
@@ -140,6 +125,19 @@ function App() {
       branchStatus,
     });
   };
+
+  useEffect(() => {
+    const pullRequestString = new URLSearchParams(window.location.search).get(
+      "pr",
+    );
+    if (!pullRequestString) return;
+    // Mount-time fetch triggered by a shared `?pr=` URL param; the resulting
+    // synchronous loading-state is intentional, so relax set-state-in-effect here.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    submitPullRequest(parseInt(pullRequestString, 10));
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <>

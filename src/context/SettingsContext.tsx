@@ -48,4 +48,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Context files co-locate a provider component with its hook, so fast refresh
+// can't treat the module as component-only.
+// eslint-disable-next-line react-refresh/only-export-components
 export const useSettings = () => useContext(SettingsContext);
