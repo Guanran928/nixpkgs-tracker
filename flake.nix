@@ -14,9 +14,9 @@
       {
         devShells.default = pkgs.mkShellNoCC {
           nativeBuildInputs = with pkgs; [
-            nodePackages.prettier
             nodejs
             pnpm
+            prettier
             tailwindcss-language-server
             typescript-language-server
           ];
