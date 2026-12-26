@@ -1,17 +1,34 @@
-import { createCard } from "./card";
+import { createRoot } from "react-dom/client";
+import { TrackerCard } from "./card";
+import styles from "./card.css?inline";
 import { pullNumber, track, type Report } from "./tracker";
 
 const cache = new Map<string, { report: Report; expires: number }>();
-const card = createCard(() => load(true));
+const host = document.createElement("section");
+host.id = "nixpkgs-tracker";
+host.setAttribute("aria-label", "Nixpkgs tracker");
+const shadow = host.attachShadow({ mode: "open" });
+const sheet = new CSSStyleSheet();
+sheet.replaceSync(styles);
+shadow.adoptedStyleSheets = [sheet];
+const root = createRoot(shadow);
+let result: Report | string | undefined;
 let current: string | undefined;
 let controller: AbortController | undefined;
+
+function show(next?: Report | string, busy = false) {
+  result = next;
+  root.render(
+    <TrackerCard result={result} busy={busy} refresh={() => load(true)} />,
+  );
+}
 
 async function load(refresh = false) {
   const number = current;
   if (!number) return;
   const cached = cache.get(number);
   if (!refresh && cached && cached.expires > Date.now()) {
-    card.show(cached.report);
+    show(cached.report);
     return;
   }
 
@@ -19,17 +36,17 @@ async function load(refresh = false) {
   controller?.abort();
   controller = new AbortController();
   const { signal } = controller;
-  card.loading(refresh);
+  show(refresh ? result : undefined, true);
   try {
     const report = await track(number, signal);
     if (signal.aborted) return;
     if (!report.warning) {
       cache.set(number, { report, expires: Date.now() + 5 * 60_000 });
     }
-    card.show(report);
+    show(report);
   } catch (error) {
     if (!signal.aborted) {
-      card.show(
+      show(
         error instanceof Error ? error.message : "Could not check branches.",
       );
     }
@@ -39,7 +56,7 @@ async function load(refresh = false) {
 function detach() {
   controller?.abort();
   current = undefined;
-  card.host.remove();
+  host.remove();
 }
 
 function sync() {
@@ -52,7 +69,13 @@ function sync() {
     document.getElementById("partial-discussion-sidebar") ??
     document.getElementById("pr-conversation-sidebar");
   if (!sidebar) return;
-  if (sidebar.firstElementChild !== card.host) sidebar.prepend(card.host);
+  // Avoid competing for the first position if both local builds are enabled.
+  const existing = document.getElementById(host.id);
+  if (existing && existing !== host) {
+    if (current) detach();
+    return;
+  }
+  if (sidebar.firstElementChild !== host) sidebar.prepend(host);
   if (current !== number) {
     current = number;
     load();

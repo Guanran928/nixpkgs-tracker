@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Nixpkgs Tracker",
+  "name": "Nixpkgs Tracker (shadcn/ui)",
   "version": "1.0.0",
   "description": "See which NixOS and nixpkgs branches include a pull request in the GitHub conversation sidebar.",
   "icons": {

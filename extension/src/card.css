@@ -1,147 +1,17 @@
+@import "../../src/index.css" source(none);
+
+@source "./";
+@source "../../src/components/ui/{badge,button,card,separator,skeleton,spinner}.tsx";
+
 :host {
   display: block;
   margin-bottom: 16px;
-  overflow: hidden;
-  border: 1px solid var(--borderColor-default, #d1d9e0);
-  border-radius: 10px;
-  background: var(--bgColor-default, white);
-  color: var(--fgColor-default, #1f2328);
-  font: 13px/1.5 var(--fontStack-system, system-ui, sans-serif);
+  font-size: 1rem;
 }
 
-header,
-li,
-span,
-button {
-  display: flex;
-  align-items: center;
-}
-
-header {
-  background: var(--bgColor-muted, #f6f8fa);
-  padding: 9px 10px 9px 14px;
-  gap: 8px;
-  border-bottom: 1px solid var(--borderColor-muted, #d8dee4);
-}
-
-img {
-  width: 21px;
-  height: 21px;
-}
-h3 {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-button {
-  background: transparent;
-  border: none;
-  border-radius: 6px;
-  padding: 6px;
-  margin-left: auto;
-  color: var(--fgColor-muted, #59636e);
-  cursor: pointer;
-}
-
-button:hover {
-  background: var(--bgColor-neutral-muted, #818b981f);
-}
-button:disabled {
-  opacity: 0.6;
-  cursor: progress;
-}
-@media (prefers-reduced-motion: no-preference) {
-  button:disabled svg {
-    animation: spin 1s linear infinite;
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
   }
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-svg {
-  width: 16px;
-  height: 16px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-div {
-  padding: 13px 14px 14px;
-}
-p {
-  margin: 0;
-  color: var(--fgColor-muted, #59636e);
-}
-p + p,
-ul + p {
-  margin-top: 8px;
-}
-
-a {
-  font: 12px/1.5 var(--fontStack-monospace, monospace);
-  text-decoration: none;
-  overflow-wrap: anywhere;
-  color: inherit;
-}
-
-p a {
-  color: var(--fgColor-accent, #0969da);
-  background: var(--bgColor-accent-muted, #ddf4ff);
-  border-radius: 5px;
-  padding: 2px 6px;
-}
-
-a:hover {
-  color: var(--fgColor-accent, #0969da);
-  text-decoration: underline;
-}
-:is(button, a):focus-visible {
-  outline: 2px solid var(--focus-outlineColor, #0969da);
-  outline-offset: 2px;
-}
-
-ul {
-  list-style: none;
-  padding: 0;
-  margin: 13px 0 0;
-}
-li {
-  justify-content: space-between;
-  gap: 6px;
-}
-li + li {
-  margin-top: 9px;
-}
-
-span {
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-span svg {
-  width: 13px;
-  height: 13px;
-  stroke-width: 2;
-}
-.included {
-  color: var(--fgColor-success, #1a7f37);
-  background: var(--bgColor-success-muted, #dafbe1);
-}
-.pending {
-  color: var(--fgColor-muted, #59636e);
-  background: var(--bgColor-neutral-muted, #818b981f);
-}
-.unknown {
-  color: var(--fgColor-attention, #9a6700);
-  background: var(--bgColor-attention-muted, #fff8c5);
 }
