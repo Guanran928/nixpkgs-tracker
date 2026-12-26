@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:extension": "tsc -p tsconfig.app.json && vite build --config extension/vite.config.ts",
+    "test:extension": "node --test extension/tracker.test.mjs",
     "lint": "eslint .",
     "preview": "pnpm run build && cf dev",
     "deploy": "pnpm run build && cf deploy --prebuilt"

@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Nixpkgs Tracker",
+  "version": "1.0.0",
+  "description": "See which NixOS and nixpkgs branches include a pull request in the GitHub conversation sidebar.",
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://github.com/NixOS/nixpkgs",
+        "https://github.com/nixos/nixpkgs",
+        "https://github.com/NixOS/nixpkgs/*",
+        "https://github.com/nixos/nixpkgs/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
