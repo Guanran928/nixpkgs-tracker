@@ -11,6 +11,11 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Card, CardContent } from "@/components/ui/card";
 import { AnimatePresence } from "motion/react";
@@ -108,9 +113,16 @@ export default function PullRequestScreenShotPopover({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="xs">
-          <Camera /> Screenshot
-        </Button>
+        <Tooltip>
+          <TooltipTrigger>
+            <Button variant="outline" size="icon-xs">
+              <Camera />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>Screenshot</p>
+          </TooltipContent>
+        </Tooltip>
       </PopoverTrigger>
       <PopoverContent align="center" className="w-auto space-y-4">
         <PopoverHeader>
