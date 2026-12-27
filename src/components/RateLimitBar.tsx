@@ -48,7 +48,7 @@ export default function RateLimitBar({
       {!settings.token &&
         rateLimit.remaining != null &&
         rateLimit.resetTimestamp &&
-        rateLimit.remaining < 100 && (
+        rateLimit.remaining < 20 && (
           <m.div
             className="-z-10 flex flex-wrap justify-center gap-1"
             initial={{ height: 0, marginBottom: 0 }}
