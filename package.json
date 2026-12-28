@@ -7,8 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "pnpm run build && wrangler dev",
-    "deploy": "pnpm run build && wrangler deploy"
+    "preview": "pnpm run build && cf dev",
+    "deploy": "pnpm run build && cf deploy --prebuilt"
   },
   "dependencies": {
     "@icons-pack/react-simple-icons": "^13.16.0",
@@ -33,7 +33,7 @@
     "usehooks-ts": "^3.1.1"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.72.4",
+    "@cloudflare/vite-plugin": "^2.2.3",
     "@eslint/js": "^10.0.1",
     "@rolldown/plugin-babel": "^0.2.4",
     "@types/node": "^26.6.12",
@@ -41,6 +41,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "babel-plugin-react-compiler": "^1.0.0",
+    "cf": "^1.4.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
