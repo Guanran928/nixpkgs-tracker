@@ -7,7 +7,11 @@ const branchStatus = {
   unknown: { label: "Unknown", Icon: CircleHelp },
 };
 
-function Branches({ branches, warning }: Report) {
+function Branches({ state, branches, warning }: Report) {
+  if (state !== "merged") {
+    return <p className="message">This pull request hasn’t been merged.</p>;
+  }
+
   return (
     <>
       {branches.length ? (
@@ -15,17 +19,15 @@ function Branches({ branches, warning }: Report) {
           {branches.map(({ name, state }) => {
             const { label, Icon } = branchStatus[state];
             return (
-              <li key={name} className="branch">
+              <li key={name} className="branch" data-state={state}>
+                <Icon className="branch-icon" size={16} aria-hidden="true" />
                 <a
                   className="branch-link"
                   href={`/NixOS/nixpkgs/tree/${encodeURIComponent(name)}`}
                 >
                   {name}
                 </a>
-                <span className="branch-status" data-state={state}>
-                  <Icon size={16} aria-hidden="true" />
-                  {label}
-                </span>
+                <span className="branch-status">{label}</span>
               </li>
             );
           })}

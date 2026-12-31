@@ -2,7 +2,7 @@
 
 1. From the repository root, run `pnpm install --frozen-lockfile --ignore-scripts` and `pnpm build:extension`.
 2. Disable the other tracker build if installed.
-   - **Chrome or Edge:** Enable **Developer mode** on the extensions page, choose **Load unpacked**, and select `extension/dist-shadcn`.
+   - **Chrome or Edge:** Enable **Developer mode** on the extensions page, choose **Load unpacked**, and select `extension/dist`.
    - **Firefox or Zen:** Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `extension/dist-firefox/manifest.json`.
 3. Reload any open PR tabs.
 

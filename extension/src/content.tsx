@@ -24,18 +24,8 @@ let result: Report | string | undefined;
 let current: string | undefined;
 let controller: AbortController | undefined;
 
-function syncSidebarStyle() {
-  host.toggleAttribute(
-    "data-overview-sidebar-item",
-    !host.hidden &&
-      host.nextElementSibling?.matches(overviewReviewers) === true,
-  );
-}
-
 function show(next?: Report | string, busy = false) {
   result = next;
-  host.hidden = typeof next === "object" && next.state !== "merged";
-  syncSidebarStyle();
   root.render(
     <BranchTracker result={next} busy={busy} refresh={() => load(true)} />,
   );
@@ -128,7 +118,7 @@ function sync() {
   ) {
     conversationSidebar.prepend(host);
   }
-  syncSidebarStyle();
+  host.toggleAttribute("data-overview-sidebar-item", reviewers !== null);
   if (current !== number) {
     current = number;
     load();

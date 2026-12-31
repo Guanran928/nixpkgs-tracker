@@ -25,24 +25,15 @@
   content: none;
 }
 
-:host([hidden]) {
-  display: none;
-}
-
-.heading,
-.branch,
-.branch-status {
-  display: flex;
-  align-items: center;
-  gap: var(--base-size-8, 8px);
-}
-
 .heading,
 .branch {
-  justify-content: space-between;
+  display: flex;
+  align-items: center;
 }
 
 .heading {
+  justify-content: space-between;
+  gap: var(--base-size-8, 8px);
   margin-bottom: var(--base-size-8, 8px);
 }
 
@@ -57,8 +48,10 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: var(--base-size-24, 24px);
+  height: var(--base-size-24, 24px);
+  /* Align the icon with the sidebar edge while keeping its hit area centered. */
+  margin-inline-end: calc(-1 * var(--base-size-4, 4px));
   padding: 0;
   border: 0;
   border-radius: var(--borderRadius-medium, 6px);
@@ -67,13 +60,14 @@
   cursor: pointer;
 }
 
-.refresh:not([aria-disabled="true"]):hover {
-  background: var(--control-transparent-bgColor-hover, #818b981f);
-  color: var(--fgColor-default, #1f2328);
+@media (hover: hover) {
+  .refresh:not([aria-disabled="true"]):hover {
+    background-color: var(--control-bgColor-hover, #eaeef2);
+  }
 }
 
 .refresh:not([aria-disabled="true"]):active {
-  background: var(--control-transparent-bgColor-active, #818b9833);
+  background-color: var(--control-bgColor-active, #dbe0e6);
 }
 
 .refresh[aria-disabled="true"] {
@@ -94,6 +88,10 @@
   list-style: none;
 }
 
+.branch {
+  gap: var(--base-size-6, 6px);
+}
+
 .branch-link {
   padding: 0 var(--base-size-4, 4px);
   border-radius: var(--borderRadius-small, 3px);
@@ -108,13 +106,17 @@
   text-decoration: underline;
 }
 
-.branch-status {
+.branch-status,
+.branch-icon {
   flex: none;
-  gap: var(--base-size-4, 4px);
   color: var(--fgColor-muted, #59636e);
 }
 
-.branch-status[data-state="included"] svg {
+.branch-status {
+  margin-inline-start: auto;
+}
+
+.branch[data-state="included"] .branch-icon {
   color: var(--fgColor-success, #1a7f37);
 }
 
@@ -123,7 +125,7 @@
   color: var(--fgColor-muted, #59636e);
 }
 
-.branch-status[data-state="unknown"] svg,
+.branch[data-state="unknown"] .branch-icon,
 .warning {
   color: var(--fgColor-attention, #9a6700);
 }

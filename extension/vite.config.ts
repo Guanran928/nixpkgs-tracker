@@ -15,7 +15,7 @@ export default defineConfig(({ mode }) => {
     publicDir: popup ? false : "public",
     define: { "process.env.NODE_ENV": JSON.stringify("production") },
     build: {
-      outDir: "dist-shadcn",
+      outDir: "dist",
       // The content script has to be standalone. The popup and background
       // are modules and can share chunks in their own build.
       ...(popup

@@ -1,6 +1,6 @@
 import { cp, readFile, rm, writeFile } from "node:fs/promises";
 
-const chromeDir = new URL("./dist-shadcn/", import.meta.url);
+const chromeDir = new URL("./dist/", import.meta.url);
 const firefoxDir = new URL("./dist-firefox/", import.meta.url);
 const chromeManifest = new URL("manifest.json", chromeDir);
 const firefoxManifest = new URL("manifest.json", firefoxDir);
