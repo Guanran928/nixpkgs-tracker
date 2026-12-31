@@ -112,18 +112,18 @@ export default function PullRequestScreenShotPopover({
 
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <Tooltip>
-          <TooltipTrigger>
-            <Button variant="outline" size="icon-xs">
+      <Tooltip>
+        <PopoverTrigger asChild>
+          <TooltipTrigger asChild>
+            <Button variant="outline" size="icon-xs" aria-label="Screenshot">
               <Camera />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>
-            <p>Screenshot</p>
-          </TooltipContent>
-        </Tooltip>
-      </PopoverTrigger>
+        </PopoverTrigger>
+        <TooltipContent>
+          <p>Screenshot</p>
+        </TooltipContent>
+      </Tooltip>
       <PopoverContent align="center" className="w-auto space-y-4">
         <PopoverHeader>
           <PopoverTitle>Screenshot</PopoverTitle>
