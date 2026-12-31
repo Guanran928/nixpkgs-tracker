@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 extension/dist-shadcn
+extension/dist-firefox
 dist-ssr
 *.local
 

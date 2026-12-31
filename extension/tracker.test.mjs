@@ -73,6 +73,43 @@ test("keeps successful comparisons when a branch is rate limited", async (t) => 
   );
 });
 
+test("sends a saved token to GitHub only for the direct backend", async (t) => {
+  const githubToken = "github_pat_test";
+  const settingsByBackend = {
+    github: {
+      origin: "https://api.github.com",
+      authorization: `Bearer ${githubToken}`,
+    },
+    proxy: {
+      origin: "https://nixpkgs-tracker-api.guanranwang.workers.dev",
+      authorization: null,
+    },
+  };
+  for (const [backend, { origin, authorization }] of Object.entries(
+    settingsByBackend,
+  )) {
+    await t.test(backend, async (t) => {
+      const fetch = t.mock.method(globalThis, "fetch", async (url, options) => {
+        assert.equal(new URL(url).origin, origin);
+        assert.equal(
+          new Headers(options.headers).get("authorization"),
+          authorization,
+        );
+        assert.equal(options.redirect, "error");
+        return Response.json(
+          url.includes("/pulls/") ? merged : { status: "behind" },
+        );
+      });
+      const result = await track("42", new AbortController().signal, {
+        backend,
+        githubToken,
+      });
+      assert.equal(result.warning, undefined);
+      assert.equal(fetch.mock.callCount(), 4);
+    });
+  }
+});
+
 test("aborting a navigation cancels pending comparisons", async (t) => {
   const controller = new AbortController();
   t.mock.method(globalThis, "fetch", async (url, { signal }) => {

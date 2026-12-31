@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:extension": "tsc -p tsconfig.app.json && vite build --config extension/vite.config.ts",
+    "build:extension": "tsc -p tsconfig.app.json && vite build --config extension/vite.config.ts && vite build --config extension/vite.config.ts --mode popup && node extension/package.mjs",
     "test:extension": "node --test extension/tracker.test.mjs",
     "lint": "eslint .",
     "preview": "pnpm run build && cf dev",
@@ -38,6 +38,7 @@
     "@cloudflare/vite-plugin": "^2.2.3",
     "@eslint/js": "^10.0.1",
     "@rolldown/plugin-babel": "^0.2.4",
+    "@types/chrome": "^0.3.10",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

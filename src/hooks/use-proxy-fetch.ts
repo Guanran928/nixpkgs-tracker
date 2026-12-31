@@ -5,13 +5,14 @@ type PullRequestInformation = components["schemas"]["pull-request"];
 
 import { toast } from "sonner";
 import { useCallback } from "react";
+import { GITHUB_PROXY_ORIGIN } from "@/lib/github-proxy";
 import { descendants } from "@/lib/nixpkgs-branches";
 
 export function useProxyFetch() {
   const fetchPullRequestData = useCallback(
     async (pullRequestNumber: number, signal?: AbortSignal) => {
       const response = await fetch(
-        `https://nixpkgs-tracker-api.guanranwang.workers.dev/repos/nixos/nixpkgs/pulls/${pullRequestNumber}`,
+        `${GITHUB_PROXY_ORIGIN}/repos/nixos/nixpkgs/pulls/${pullRequestNumber}`,
         { signal },
       );
 
@@ -41,7 +42,7 @@ export function useProxyFetch() {
       const status = await Promise.all(
         [...branches].map(async (branch) => {
           const response = await fetch(
-            `https://nixpkgs-tracker-api.guanranwang.workers.dev/repos/NixOS/nixpkgs/compare/${branch}...${pullRequestData.merge_commit_sha}`,
+            `${GITHUB_PROXY_ORIGIN}/repos/NixOS/nixpkgs/compare/${branch}...${pullRequestData.merge_commit_sha}`,
             { signal },
           );
 

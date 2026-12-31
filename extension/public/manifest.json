@@ -1,8 +1,30 @@
 {
   "manifest_version": 3,
-  "name": "Nixpkgs Tracker (shadcn/ui)",
+  "name": "Nixpkgs Tracker",
   "version": "1.0.0",
-  "description": "See which NixOS and nixpkgs branches include a pull request in the GitHub conversation sidebar.",
+  "description": "See which NixOS and nixpkgs branches include a pull request in the GitHub sidebar.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{0871c231-4cb5-4321-bffb-15f904694ff5}"
+    }
+  },
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://api.github.com/*",
+    "https://nixpkgs-tracker-api.guanranwang.workers.dev/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Nixpkgs Tracker",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png"
+    }
+  },
   "icons": {
     "16": "icon16.png",
     "32": "icon32.png",

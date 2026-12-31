@@ -1,4 +1,8 @@
+import { GITHUB_PROXY_ORIGIN } from "../../src/lib/github-proxy.ts";
 import { descendants } from "../../src/lib/nixpkgs-branches.ts";
+import type { TrackerSettings } from "./settings.ts";
+
+export const TRACK_PORT = "nixpkgs-track";
 
 export function pullNumber(path: string) {
   return /^\/nixos\/nixpkgs\/pull\/([1-9]\d*)\/?$/i.exec(path)?.[1];
@@ -16,16 +20,17 @@ export type Report = {
   warning?: string;
 };
 
-async function github(path: string, signal: AbortSignal) {
-  const response = await fetch(
-    "https://api.github.com/repos/NixOS/nixpkgs/" + path,
-    {
-      credentials: "omit",
-      referrerPolicy: "no-referrer",
-      cache: "no-store",
-      signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]),
-    },
-  );
+export type TrackReply = { report: Report } | { error: string };
+
+async function github(url: string, signal: AbortSignal, token?: string) {
+  const response = await fetch(url, {
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]),
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
   if (
     response.status === 429 ||
     (response.headers.get("x-ratelimit-remaining") === "0" && !response.ok)
@@ -41,6 +46,11 @@ async function github(path: string, signal: AbortSignal) {
         : " later";
     throw new Error("GitHub rate limit reached. Retry" + when + ".");
   }
+  if (response.status === 401 && token) {
+    throw new Error(
+      "GitHub rejected the token. Update it in the tracker popup.",
+    );
+  }
   if (!response.ok) throw new Error("GitHub returned " + response.status + ".");
   return response.json();
 }
@@ -48,8 +58,14 @@ async function github(path: string, signal: AbortSignal) {
 export async function track(
   number: string,
   signal: AbortSignal,
+  settings?: TrackerSettings,
 ): Promise<Report> {
-  const pr = await github("pulls/" + number, signal);
+  const proxy = settings?.backend === "proxy";
+  const origin = proxy ? GITHUB_PROXY_ORIGIN : "https://api.github.com";
+  const token = proxy ? undefined : settings?.githubToken;
+  const request = (path: string) =>
+    github(`${origin}/repos/NixOS/nixpkgs/${path}`, signal, token);
+  const pr = await request("pulls/" + number);
   const base = pr.base.ref;
   if (!pr.merged) {
     return { base, state: pr.state, branches: [] };
@@ -64,10 +80,7 @@ export async function track(
     [...descendants(base)].map(async (name): Promise<Branch> => {
       try {
         // The merge commit is the head. If it's behind the branch, it's included.
-        const { status } = await github(
-          `compare/${name}...${sha}?per_page=1`,
-          signal,
-        );
+        const { status } = await request(`compare/${name}...${sha}?per_page=1`);
         if (status === "behind" || status === "identical")
           return { name, state: "included" };
         if (status === "ahead" || status === "diverged")
