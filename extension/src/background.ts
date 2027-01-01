@@ -1,6 +1,6 @@
-import { browser } from "./browser";
-import { readSettings, validToken } from "./settings";
-import { track, TRACK_PORT, type TrackReply } from "./tracker";
+import { browser } from "./browser.ts";
+import { canSendToken, readSettings, validToken } from "./settings.ts";
+import { track, TRACK_PORT, type TrackReply } from "./tracker.ts";
 
 void browser.storage.local
   .setAccessLevel?.({ accessLevel: "TRUSTED_CONTEXTS" })
@@ -30,18 +30,21 @@ browser.runtime.onConnect.addListener((port) => {
 
     let reply: TrackReply;
     try {
-      const settings = await readSettings();
+      const { backend, githubToken } = await readSettings();
       signal.throwIfAborted();
-      if (
-        settings.backend === "github" &&
-        settings.githubToken &&
-        !validToken.test(settings.githubToken)
-      ) {
+      const token =
+        backend === "github" && githubToken && (await canSendToken())
+          ? githubToken
+          : "";
+      signal.throwIfAborted();
+      if (token && !validToken.test(token)) {
         throw new Error(
           "The saved token is invalid. Update it in the tracker popup.",
         );
       }
-      reply = { report: await track(number, signal, settings) };
+      reply = {
+        report: await track(number, signal, { backend, githubToken: token }),
+      };
     } catch (error) {
       reply = {
         error:

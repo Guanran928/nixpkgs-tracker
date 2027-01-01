@@ -7,7 +7,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { browser } from "./browser";
-import { readSettings, validToken, type TrackerSettings } from "./settings";
+import {
+  canSendToken,
+  readSettings,
+  requestTokenPermission,
+  validToken,
+  type TrackerSettings,
+} from "./settings";
 import "./popup.css";
 
 const apiSources = [
@@ -18,12 +24,15 @@ const apiSources = [
 export function TrackerPopup({
   initialBackend,
   initialHasToken,
+  initialTokenAllowed,
 }: {
   initialBackend: TrackerSettings["backend"];
   initialHasToken: boolean;
+  initialTokenAllowed: boolean;
 }) {
   const [backend, setBackend] = useState(initialBackend);
   const [hasToken, setHasToken] = useState(initialHasToken);
+  const [tokenAllowed, setTokenAllowed] = useState(initialTokenAllowed);
   const [token, setToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ text: string; error?: true }>();
@@ -41,9 +50,17 @@ export function TrackerPopup({
         await browser.storage.local.remove("githubToken");
         setHasToken(false);
       } else {
-        await browser.storage.local.set<TrackerSettings>(
+        const saving = browser.storage.local.set<TrackerSettings>(
           newToken ? { backend, githubToken: newToken } : { backend },
         );
+        // Start the request during the submit gesture. Firefox's prompt can
+        // close the popup, so the token must already be on its way to storage.
+        const permission =
+          backend === "github" && (newToken || hasToken) && !tokenAllowed
+            ? requestTokenPermission().catch(() => false)
+            : tokenAllowed;
+        const [, allowed] = await Promise.all([saving, permission]);
+        setTokenAllowed(allowed);
         if (newToken) setHasToken(true);
       }
       setToken("");
@@ -124,6 +141,12 @@ export function TrackerPopup({
                 setFeedback(undefined);
               }}
             />
+            {hasToken && !tokenAllowed && (
+              <p className="text-muted-foreground text-xs">
+                To use your saved token, select Save settings and allow
+                authentication information in Firefox.
+              </p>
+            )}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <a
                 href="https://github.com/settings/personal-access-tokens/new"
@@ -169,10 +192,14 @@ export function TrackerPopup({
 }
 
 const root = createRoot(document.getElementById("root")!);
-void readSettings().then(
-  ({ backend, githubToken }) =>
+void Promise.all([readSettings(), canSendToken()]).then(
+  ([{ backend, githubToken }, tokenAllowed]) =>
     root.render(
-      <TrackerPopup initialBackend={backend} initialHasToken={!!githubToken} />,
+      <TrackerPopup
+        initialBackend={backend}
+        initialHasToken={!!githubToken}
+        initialTokenAllowed={tokenAllowed}
+      />,
     ),
   () =>
     root.render(

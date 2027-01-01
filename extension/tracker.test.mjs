@@ -110,6 +110,64 @@ test("sends a saved token to GitHub only for the direct backend", async (t) => {
   }
 });
 
+test("uses a saved token only while Firefox grants authentication permission", async (t) => {
+  let onConnect;
+  let onMessage;
+  let dataCollection;
+  globalThis.chrome = {
+    permissions: {
+      getAll: async () => ({ data_collection: dataCollection }),
+    },
+    runtime: {
+      getURL: () => "moz-extension://tracker/",
+      onConnect: { addListener: (listener) => (onConnect = listener) },
+    },
+    storage: {
+      local: {
+        get: async () => ({
+          backend: "github",
+          githubToken: "github_pat_test",
+        }),
+      },
+    },
+  };
+  t.after(() => delete globalThis.chrome);
+  await import("./src/background.ts");
+
+  const fetch = t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ ...merged, state: "open", merged: false }),
+  );
+  const postMessage = t.mock.fn();
+  for (const [permissions, authorization] of [
+    [["browsingActivity"], null],
+    [["browsingActivity", "authenticationInfo"], "Bearer github_pat_test"],
+    [["browsingActivity"], null],
+  ]) {
+    dataCollection = permissions;
+    onConnect({
+      name: "nixpkgs-track",
+      sender: { url: "https://github.com/NixOS/nixpkgs/pull/42" },
+      onDisconnect: { addListener() {} },
+      onMessage: {
+        addListener: (listener) => (onMessage = listener),
+        removeListener() {},
+      },
+      postMessage,
+    });
+    await onMessage("42");
+    assert.equal(
+      postMessage.mock.calls.at(-1).arguments[0].report.state,
+      "open",
+    );
+    const [, options] = fetch.mock.calls.at(-1).arguments;
+    assert.equal(
+      new Headers(options.headers).get("authorization"),
+      authorization,
+    );
+  }
+  assert.equal(fetch.mock.callCount(), 3);
+});
+
 test("aborting a navigation cancels pending comparisons", async (t) => {
   const controller = new AbortController();
   t.mock.method(globalThis, "fetch", async (url, { signal }) => {

@@ -14,6 +14,8 @@ The extension doesn't read your browser history or send analytics. It uses looku
 
 The extension stores your API source and optional GitHub personal access token in the browser's local extension storage. If you save a token, the extension sends it over HTTPS only to the GitHub API to authenticate direct requests. The Cloudflare proxy never receives your token.
 
+In Firefox, allow the optional **Authentication information** permission to use a saved token. You can turn that permission off under **Permissions and data** in `about:addons`; direct lookups will continue without the token.
+
 To delete the stored token, open the extension's **Settings**, select **GitHub API**, and choose **Remove token**. This removes the local copy; to revoke the token, use your GitHub account settings. Uninstalling the extension removes its local settings.
 
 ## Chrome Web Store Limited Use

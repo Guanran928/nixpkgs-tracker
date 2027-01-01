@@ -7,3 +7,7 @@
 3. Reload any open PR tabs.
 
 After editing, rebuild, reload the extension in the browser's extension manager, and refresh the PR. Run `pnpm test:extension` with Node.js 24 or newer to test routing and branch comparisons.
+
+## Firefox Add-ons review
+
+The four `Unsafe assignment to innerHTML` warnings in `content.js` and `popup.js` come from the bundled [React DOM](https://www.npmjs.com/package/react-dom) production renderer. Both bundles include React's implementation of `dangerouslySetInnerHTML`; the extension doesn't use that prop. Pull request data and API errors are rendered as React text children.
