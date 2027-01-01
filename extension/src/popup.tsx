@@ -5,16 +5,15 @@ import { createRoot } from "react-dom/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { browser } from "./browser";
 import { readSettings, validToken, type TrackerSettings } from "./settings";
 import "./popup.css";
+
+const apiSources = [
+  { value: "github", label: "GitHub API", Icon: SiGithub },
+  { value: "proxy", label: "Cloudflare proxy", Icon: SiCloudflare },
+] as const;
 
 export function TrackerPopup({
   initialBackend,
@@ -71,8 +70,14 @@ export function TrackerPopup({
         }}
       >
         <div className="grid gap-2">
-          <Label htmlFor="backend">API source</Label>
-          <Select
+          <p id="api-source-label" className="text-sm leading-none font-medium">
+            API source
+          </p>
+          <RadioGroup
+            aria-labelledby="api-source-label"
+            name="backend"
+            orientation="vertical"
+            className="group gap-1.5 data-disabled:opacity-50"
             value={backend}
             disabled={busy}
             onValueChange={(value: TrackerSettings["backend"]) => {
@@ -80,20 +85,27 @@ export function TrackerPopup({
               setFeedback(undefined);
             }}
           >
-            <SelectTrigger id="backend" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="motion-reduce:animate-none">
-              <SelectItem value="github">
-                <SiGithub title="" aria-hidden="true" />
-                GitHub API
-              </SelectItem>
-              <SelectItem value="proxy">
-                <SiCloudflare title="" color="default" aria-hidden="true" />
-                Cloudflare proxy
-              </SelectItem>
-            </SelectContent>
-          </Select>
+            {apiSources.map(({ value, label, Icon }) => (
+              <div
+                key={value}
+                className="border-input has-aria-checked:border-ring has-aria-checked:bg-accent has-aria-checked:text-accent-foreground flex items-center gap-2 rounded-md border pl-3"
+              >
+                <RadioGroupItem id={`backend-${value}`} value={value} />
+                <Label
+                  htmlFor={`backend-${value}`}
+                  className="min-h-9 flex-1 cursor-pointer py-2 pr-3 leading-normal font-normal group-data-disabled:cursor-not-allowed"
+                >
+                  <Icon
+                    className="size-4 shrink-0"
+                    color={value === "proxy" ? "default" : undefined}
+                    title=""
+                    aria-hidden="true"
+                  />
+                  {label}
+                </Label>
+              </div>
+            ))}
+          </RadioGroup>
         </div>
         {backend === "github" && (
           <div className="grid gap-2">

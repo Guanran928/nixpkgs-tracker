@@ -2,7 +2,7 @@
 
 @source "../popup.html";
 @source "./popup.tsx";
-@source "../../src/components/ui/{button,input,label,select}.tsx";
+@source "../../src/components/ui/{button,input,label,radio-group}.tsx";
 
 :root {
   color-scheme: light dark;
