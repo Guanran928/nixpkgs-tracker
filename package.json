@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "build:extension": "tsc -p tsconfig.app.json && vite build --config extension/vite.config.ts && vite build --config extension/vite.config.ts --mode popup && node extension/package.mjs",
     "test:extension": "node --test extension/tracker.test.mjs",
+    "release:extension": "node extension/release.mjs",
     "lint": "eslint .",
     "preview": "pnpm run build && cf dev",
     "deploy": "pnpm run build && cf deploy --prebuilt"
