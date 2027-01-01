@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+extension/dist-firefox
 dist-ssr
 *.local
 
